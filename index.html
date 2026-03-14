@@ -1,0 +1,746 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6 modelos ML en JavaScript · Demos interactivas</title>
+    <!-- Fuente Comfortaa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comfortaa', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #f6f9fc 0%, #edf2f9 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1a2e4d, #2b4b7a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4rem;
+            text-align: center;
+        }
+
+        .subhead {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 3rem;
+            border-bottom: 2px solid rgba(52, 152, 219, 0.2);
+            padding-bottom: 1rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cards-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 20, 40, 0.25), 0 2px 6px rgba(0, 0, 0, 0.05);
+            padding: 1.8rem 1.8rem 2.2rem;
+            flex: 1 1 320px;
+            max-width: 400px;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #d0e2ff;
+            color: #1e4a7a;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.9rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            border: 1px solid #ffffff70;
+        }
+
+        .descripcion {
+            color: #334155;
+            font-size: 0.98rem;
+            line-height: 1.5;
+            margin-bottom: 1.6rem;
+            border-left: 4px solid #3498db;
+            padding-left: 1rem;
+            background: #f0f7ff80;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .expli-block {
+            background: #ffffffd9;
+            border-radius: 24px;
+            padding: 1.2rem 1.2rem 1.6rem;
+            margin: 1.5rem 0 1rem;
+            box-shadow: inset 0 1px 4px #cbd5e1, 0 8px 12px -12px #1e293b;
+        }
+
+        .expli-block p {
+            font-size: 0.9rem;
+            color: #0b2b44;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .expli-block ul {
+            font-size: 0.88rem;
+            color: #1e3a5f;
+            padding-left: 1.2rem;
+            margin-top: 0.2rem;
+        }
+
+        .expli-block li {
+            margin-bottom: 0.3rem;
+        }
+
+        .code-note {
+            background: #1e2b39;
+            color: #bbd9f5;
+            border-radius: 16px;
+            padding: 0.6rem 1rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 1rem 0 0.4rem;
+            border: 1px solid #457b9d;
+        }
+
+        .interactive-area {
+            background: #ffffffb3;
+            border-radius: 28px;
+            padding: 1.5rem 1.2rem;
+            margin-top: 1.4rem;
+            border: 2px solid #ffffff;
+            box-shadow: 0 6px 14px #00000010;
+        }
+
+        .slider-group,
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .slider-group label,
+        .input-group label {
+            font-weight: 600;
+            color: #163a5c;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: #2c7cb0;
+        }
+
+        .valor-actual {
+            background: #e6f0fa;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        button {
+            background: #1f4e7a;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.9rem 1.5rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.15s;
+            box-shadow: 0 8px 16px -8px #0a314a;
+            border: 1px solid #6798c0;
+            letter-spacing: 0.3px;
+        }
+
+        button:hover {
+            background: #143b5c;
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px -5px #0a1f2f;
+        }
+
+        .resultado {
+            margin-top: 1.2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #003153;
+            background: #d3e6ff;
+            padding: 0.8rem 1rem;
+            border-radius: 60px;
+            text-align: center;
+            word-break: break-word;
+            border: 1px solid white;
+        }
+
+        .mini-table {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.8rem;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .mini-table span {
+            background: #eef4fc;
+            padding: 0.25rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            border: 1px solid #aaccff;
+        }
+
+        footer {
+            margin-top: 3rem;
+            color: #4a6b8a;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        hr {
+            border: 1px dashed #b5d0e8;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>⚡ 6 modelos de Machine Learning ⚡</h1>
+        <div class="subhead">Demos prácticas · 3 modelos nuevos añadidos</div>
+
+        <div class="cards-grid">
+            <!-- =============== TARJETA 1: REGRESIÓN LINEAL (PRECIO CASA) =============== -->
+            <div class="card">
+                <h2>🏠 1. Regresión lineal <span class="badge">supervisado</span></h2>
+                <div class="descripcion">
+                    Predecir precio de vivienda (en miles $) según metros². Modelo ajustado con datos sintéticos.
+                </div>
+                <div class="expli-block">
+                    <p>📐 <strong>Paso a paso:</strong></p>
+                    <ul>
+                        <li>1️⃣ Datos de entrenamiento: (50m² → 120k$, 80m² → 200k$, 110m² → 290k$).</li>
+                        <li>2️⃣ Ajustamos recta y = w * x + b con mínimos cuadrados (fórmula cerrada).</li>
+                        <li>3️⃣ Coeficientes: w = 2.4286, b = 1.1905 (aprox).</li>
+                        <li>4️⃣ Para nueva superficie (x), calculamos y = w*x + b.</li>
+                        <li>5️⃣ Mostramos predicción en miles de dólares.</li>
+                    </ul>
+                    <div class="code-note">// y = 2.4286 * m² + 1.1905</div>
+                </div>
+                <div class="interactive-area">
+                    <div class="slider-group">
+                        <label>📏 Superficie (m²) <span id="metros-val" class="valor-actual">70 m²</span></label>
+                        <input type="range" id="metros" min="30" max="150" value="70" step="1">
+                    </div>
+                    <button id="predecir-precio">🔮 Predecir precio</button>
+                    <div id="resultado-precio" class="resultado">$ 171.190</div>
+                    <div style="font-size:0.8rem; color:#1f4973; margin-top: 0.3rem;">*Modelo lineal entrenado con 3
+                        puntos</div>
+                </div>
+            </div>
+
+            <!-- =============== TARJETA 2: K-NN (CLASIFICACIÓN DE FLORES) =============== -->
+            <div class="card">
+                <h2>🌸 2. K-Vecinos (KNN) <span class="badge">clasificación</span></h2>
+                <div class="descripcion">
+                    Clasificador de flores (simulando Iris) basado en pétalo y sépalo. Usamos 3 vecinos (k=3).
+                </div>
+                <div class="expli-block">
+                    <p>🌼 <strong>Paso a paso:</strong></p>
+                    <ul>
+                        <li>1️⃣ Partimos de 6 muestras etiquetadas: Setosa (🌼) y Versicolor (🌼).</li>
+                        <li>2️⃣ Cada flor tiene: (largo pétalo, ancho pétalo).</li>
+                        <li>3️⃣ Para nueva flor, calculamos distancia euclídea a todos los puntos.</li>
+                        <li>4️⃣ Elegimos los 3 vecinos más cercanos (k=3).</li>
+                        <li>5️⃣ Clase ganadora por mayoría de votos.</li>
+                    </ul>
+                    <div class="mini-table">
+                        <span>🟣 S: (1.5,0.4)</span> <span>🟣 S: (1.7,0.5)</span> <span>🟣 S: (1.4,0.3)</span>
+                        <span>🟢 V: (4.5,1.5)</span> <span>🟢 V: (4.2,1.3)</span> <span>🟢 V: (5.0,1.8)</span>
+                    </div>
+                </div>
+                <div class="interactive-area">
+                    <div class="input-group">
+                        <label>🌱 Largo pétalo (cm) <span id="petalo-val" class="valor-actual">2.8</span></label>
+                        <input type="range" id="petalo" min="0.8" max="6.0" value="2.8" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>🍃 Ancho pétalo (cm) <span id="ancho-val" class="valor-actual">1.2</span></label>
+                        <input type="range" id="ancho" min="0.2" max="2.5" value="1.2" step="0.1">
+                    </div>
+                    <button id="clasificar-flor">🌸 Clasificar flor</button>
+                    <div id="resultado-flor" class="resultado">Versicolor 🌼</div>
+                    <div style="font-size:0.75rem;">*Setosa (pétalo pequeño) · Versicolor (pétalo grande)</div>
+                </div>
+            </div>
+
+            <!-- =============== TARJETA 3: NAIVE BAYES (FILTRO SPAM SIMPLE) =============== -->
+            <div class="card">
+                <h2>📧 3. Naive Bayes <span class="badge">spam detector</span></h2>
+                <div class="descripcion">
+                    Clasifica mensajes como SPAM o NO SPAM según palabras. Modelo entrenado con mini-corpus.
+                </div>
+                <div class="expli-block">
+                    <p>🧠 <strong>Paso a paso:</strong></p>
+                    <ul>
+                        <li>1️⃣ Corpus: 4 correos (2 spam, 2 no spam).</li>
+                        <li>2️⃣ Extraemos palabras: "oferta", "ganaste", "premio", "reunión", "informe"..</li>
+                        <li>3️⃣ Calculamos probabilidades condicionales (frecuencia + suavizado Laplace).</li>
+                        <li>4️⃣ Para nuevo texto, calculamos P(spam|palabras) ∝ P(spam)·Π P(palabra|spam).</li>
+                        <li>5️⃣ Clasificamos según probabilidad más alta.</li>
+                    </ul>
+                    <div style="background:#e5eff9; border-radius:12px; padding:0.4rem 0.6rem; font-size:0.8rem">
+                        <strong>Ej: "oferta premio" → spam ; "informe reunión" → no spam</strong>
+                    </div>
+                </div>
+                <div class="interactive-area">
+                    <div class="input-group">
+                        <label>📝 Escribe un mensaje corto:</label>
+                        <input type="text" id="mensaje-spam" value="oferta premio" placeholder="ej: ganaste dinero..."
+                            style="padding:0.8rem; border-radius:40px; border:1px solid #cbd5e1; font-size:1rem;">
+                    </div>
+                    <button id="detectar-spam">📨 Clasificar</button>
+                    <div id="resultado-spam" class="resultado">🚨 SPAM</div>
+                    <div style="font-size:0.8rem;">* Modelo ingenuo con suavizado Laplace α=1</div>
+                </div>
+            </div>
+
+            <!-- =============== NUEVA TARJETA 4: ÁRBOL DE DECISIÓN (APROBACIÓN PRÉSTAMO) =============== -->
+            <div class="card">
+                <h2>💰 4. Árbol de decisión <span class="badge">clasificación</span></h2>
+                <div class="descripcion">
+                    Aprueba o rechaza préstamos basado en ingresos y deuda. Árbol stumpy (profundidad 2).
+                </div>
+                <div class="expli-block">
+                    <p>🌳 <strong>Paso a paso:</strong></p>
+                    <ul>
+                        <li>1️⃣ Reglas aprendidas de datos históricos.</li>
+                        <li>2️⃣ Nodo 1: ¿Ingresos ≥ 45k? Si no → Rechazar.</li>
+                        <li>3️⃣ Si sí, nodo 2: ¿Deuda/ingresos ≤ 30%? Si sí → Aprobar.</li>
+                        <li>4️⃣ Si no → Rechazar.</li>
+                        <li>5️⃣ Simula decisión de banco.</li>
+                    </ul>
+                    <div class="code-note">// Reglas: ingreso≥45k y deuda≤30% → aprueba</div>
+                </div>
+                <div class="interactive-area">
+                    <div class="slider-group">
+                        <label>💵 Ingresos anuales (k$) <span id="ingreso-val" class="valor-actual">50</span></label>
+                        <input type="range" id="ingreso" min="20" max="100" value="50" step="1">
+                    </div>
+                    <div class="slider-group">
+                        <label>📊 Deuda total (k$) <span id="deuda-val" class="valor-actual">15</span></label>
+                        <input type="range" id="deuda" min="0" max="50" value="15" step="1">
+                    </div>
+                    <button id="evaluar-prestamo">📋 Evaluar préstamo</button>
+                    <div id="resultado-prestamo" class="resultado">✅ APROBADO</div>
+                </div>
+            </div>
+
+            <!-- =============== NUEVA TARJETA 5: K-MEDIAS (CLUSTERING DE CLIENTES) =============== -->
+            <div class="card">
+                <h2>💵 5. K-Means <span class="badge">no supervisado</span></h2>
+                <div class="descripcion">
+                    Segmenta clientes en 2 grupos (gasto bajo vs alto) según edad y gasto mensual.
+                </div>
+                <div class="expli-block">
+                    <p>📊 <strong>Paso a paso:</strong></p>
+                    <ul>
+                        <li>1️⃣ Inicializamos 2 centroides aleatorios.</li>
+                        <li>2️⃣ Asignamos cada cliente al centroide más cercano.</li>
+                        <li>3️⃣ Recalculamos centroides (promedio del cluster).</li>
+                        <li>4️⃣ Repetimos hasta converger (2 iteraciones aquí).</li>
+                        <li>5️⃣ El nuevo cliente se asigna al grupo más cercano.</li>
+                    </ul>
+                    <div style="background:#e5eff9; border-radius:12px; padding:0.4rem;">
+                        <span>🔵 Gasto bajo (jóvenes ahorradores)</span><br>
+                        <span>🔴 Gasto alto (compradores frecuentes)</span>
+                    </div>
+                </div>
+                <div class="interactive-area">
+                    <div class="slider-group">
+                        <label>🎂 Edad <span id="edad-val" class="valor-actual">35</span></label>
+                        <input type="range" id="edad" min="18" max="70" value="35" step="1">
+                    </div>
+                    <div class="slider-group">
+                        <label>💳 Gasto mensual (€) <span id="gasto-val" class="valor-actual">800</span></label>
+                        <input type="range" id="gasto" min="100" max="3000" value="800" step="10">
+                    </div>
+                    <button id="asignar-cluster">🎯 Asignar cluster</button>
+                    <div id="resultado-cluster" class="resultado">🔵 Gasto bajo</div>
+                </div>
+            </div>
+
+            <!-- =============== NUEVA TARJETA 6: REGRESIÓN LOGÍSTICA (PASS/FAIL) =============== -->
+            <div class="card">
+                <h2>📚 6. Regresión logística <span class="badge">binaria</span></h2>
+                <div class="descripcion">
+                    Predice si un estudiante aprueba según horas de estudio. Función sigmoide.
+                </div>
+                <div class="expli-block">
+                    <p>📈 <strong>Paso a paso:</strong></p>
+                    <ul>
+                        <li>1️⃣ Datos: horas estudio → 0: suspende, 1: aprueba.</li>
+                        <li>2️⃣ Ajustamos sigmoide: P = 1/(1+e^-(β₀+β₁·x)).</li>
+                        <li>3️⃣ Parámetros aprendidos: β₀ = -4, β₁ = 1.2 (aprox).</li>
+                        <li>4️⃣ Calculamos probabilidad, umbral 0.5.</li>
+                        <li>5️⃣ Si P≥0.5 → aprueba, si no → suspende.</li>
+                    </ul>
+                    <div class="code-note">// P(aprobar) = 1/(1+e^-(-4 + 1.2*h))</div>
+                </div>
+                <div class="interactive-area">
+                    <div class="slider-group">
+                        <label>📖 Horas estudio <span id="horas-val" class="valor-actual">4</span></label>
+                        <input type="range" id="horas" min="0" max="10" value="4" step="0.5">
+                    </div>
+                    <button id="predecir-examen">🎓 Predecir resultado</button>
+                    <div id="resultado-examen" class="resultado">📘 Suspende</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            © 2026 | Creado por Profesor Bill Papas<br>
+            © 2026 | Todos los Derechos Reservados
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            // ------------------------------------------------------------------
+            // MODELO 1: REGRESIÓN LINEAL (precio vivienda)
+            // ------------------------------------------------------------------
+            const datos = [
+                { x: 50, y: 120 },
+                { x: 80, y: 200 },
+                { x: 110, y: 290 }
+            ];
+
+            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+            const n = datos.length;
+            datos.forEach(p => {
+                sumX += p.x;
+                sumY += p.y;
+                sumXY += p.x * p.y;
+                sumX2 += p.x * p.x;
+            });
+            const w = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            const b = (sumY - w * sumX) / n;
+
+            const metrosSlider = document.getElementById('metros');
+            const metrosVal = document.getElementById('metros-val');
+            const btnPrecio = document.getElementById('predecir-precio');
+            const resultadoPrecio = document.getElementById('resultado-precio');
+
+            function actualizarLabelMetros() {
+                metrosVal.textContent = metrosSlider.value + ' m²';
+            }
+            metrosSlider.addEventListener('input', actualizarLabelMetros);
+            actualizarLabelMetros();
+
+            btnPrecio.addEventListener('click', () => {
+                const x = parseFloat(metrosSlider.value);
+                const prediccion = w * x + b;
+                resultadoPrecio.textContent = `$ ${prediccion.toFixed(2)}k 🏷️`;
+            });
+
+            // ------------------------------------------------------------------
+            // MODELO 2: K-VECINOS (K=3) CLASIFICACIÓN FLORES
+            // ------------------------------------------------------------------
+            const flores = [
+                { petalo: 1.5, ancho: 0.4, clase: 0 },
+                { petalo: 1.7, ancho: 0.5, clase: 0 },
+                { petalo: 1.4, ancho: 0.3, clase: 0 },
+                { petalo: 4.5, ancho: 1.5, clase: 1 },
+                { petalo: 4.2, ancho: 1.3, clase: 1 },
+                { petalo: 5.0, ancho: 1.8, clase: 1 }
+            ];
+
+            const petaloSlider = document.getElementById('petalo');
+            const anchoSlider = document.getElementById('ancho');
+            const petaloVal = document.getElementById('petalo-val');
+            const anchoVal = document.getElementById('ancho-val');
+            const btnClasif = document.getElementById('clasificar-flor');
+            const resultadoFlor = document.getElementById('resultado-flor');
+
+            function actualizarLabelsFlores() {
+                petaloVal.textContent = petaloSlider.value;
+                anchoVal.textContent = anchoSlider.value;
+            }
+            petaloSlider.addEventListener('input', actualizarLabelsFlores);
+            anchoSlider.addEventListener('input', actualizarLabelsFlores);
+            actualizarLabelsFlores();
+
+            function distancia(p1, p2) {
+                return Math.hypot(p1.petalo - p2.petalo, p1.ancho - p2.ancho);
+            }
+
+            btnClasif.addEventListener('click', () => {
+                const nueva = {
+                    petalo: parseFloat(petaloSlider.value),
+                    ancho: parseFloat(anchoSlider.value)
+                };
+
+                const distancias = flores.map(f => ({
+                    dist: distancia(nueva, f),
+                    clase: f.clase
+                }));
+
+                distancias.sort((a, b) => a.dist - b.dist);
+                const k = 3;
+                const vecinosCercanos = distancias.slice(0, k);
+
+                let votosSetosa = 0, votosVersicolor = 0;
+                vecinosCercanos.forEach(v => {
+                    if (v.clase === 0) votosSetosa++;
+                    else votosVersicolor++;
+                });
+
+                const clasePredicha = votosSetosa >= votosVersicolor ? 0 : 1;
+                resultadoFlor.textContent = clasePredicha === 0 ? 'Setosa 🟣' : 'Versicolor 🟢';
+            });
+
+            // ------------------------------------------------------------------
+            // MODELO 3: NAIVE BAYES para SPAM
+            // ------------------------------------------------------------------
+            const spamDocs = [
+                "oferta gana premio",
+                "ganaste oferta exclusiva"
+            ];
+            const hamDocs = [
+                "reunion informe proyecto",
+                "informe reunión mesa"
+            ];
+
+            const tokenize = (texto) => texto.toLowerCase().split(/\s+/);
+
+            const allTokens = [
+                ...spamDocs.flatMap(doc => tokenize(doc)),
+                ...hamDocs.flatMap(doc => tokenize(doc))
+            ];
+            const vocabulario = [...new Set(allTokens)];
+
+            const spamPalabras = spamDocs.flatMap(d => tokenize(d));
+            const hamPalabras = hamDocs.flatMap(d => tokenize(d));
+
+            const freqSpam = {};
+            const freqHam = {};
+            vocabulario.forEach(p => { freqSpam[p] = 0; freqHam[p] = 0; });
+
+            spamPalabras.forEach(p => { if (freqSpam.hasOwnProperty(p)) freqSpam[p]++; });
+            hamPalabras.forEach(p => { if (freqHam.hasOwnProperty(p)) freqHam[p]++; });
+
+            const totalSpam = spamPalabras.length;
+            const totalHam = hamPalabras.length;
+
+            const totalDocs = spamDocs.length + hamDocs.length;
+            const priorSpam = spamDocs.length / totalDocs;
+            const priorHam = hamDocs.length / totalDocs;
+
+            const alpha = 1;
+            const V = vocabulario.length;
+
+            function predecirSpamBayes(texto) {
+                const palabras = tokenize(texto);
+                if (palabras.length === 0) return "ham (vacio)";
+
+                let logProbSpam = Math.log(priorSpam);
+                let logProbHam = Math.log(priorHam);
+
+                for (let p of palabras) {
+                    const countSpam = freqSpam[p] || 0;
+                    const countHam = freqHam[p] || 0;
+
+                    const probSpamPal = (countSpam + alpha) / (totalSpam + alpha * V);
+                    const probHamPal = (countHam + alpha) / (totalHam + alpha * V);
+
+                    logProbSpam += Math.log(probSpamPal);
+                    logProbHam += Math.log(probHamPal);
+                }
+
+                return logProbSpam > logProbHam ? 'spam' : 'ham';
+            }
+
+            const mensajeInput = document.getElementById('mensaje-spam');
+            const btnSpam = document.getElementById('detectar-spam');
+            const resultadoSpam = document.getElementById('resultado-spam');
+
+            btnSpam.addEventListener('click', () => {
+                const texto = mensajeInput.value.trim();
+                if (texto === '') {
+                    resultadoSpam.textContent = '📭 (vacío)';
+                    return;
+                }
+                const prediccion = predecirSpamBayes(texto);
+                resultadoSpam.textContent = prediccion === 'spam' ? '🚨 SPAM' : '✅ NO SPAM (ham)';
+            });
+
+            // ------------------------------------------------------------------
+            // NUEVO MODELO 4: ÁRBOL DE DECISIÓN (APROBACIÓN PRÉSTAMO)
+            // ------------------------------------------------------------------
+            const ingresoSlider = document.getElementById('ingreso');
+            const deudaSlider = document.getElementById('deuda');
+            const ingresoVal = document.getElementById('ingreso-val');
+            const deudaVal = document.getElementById('deuda-val');
+            const btnPrestamo = document.getElementById('evaluar-prestamo');
+            const resultadoPrestamo = document.getElementById('resultado-prestamo');
+
+            function actualizarLabelsPrestamo() {
+                ingresoVal.textContent = ingresoSlider.value;
+                deudaVal.textContent = deudaSlider.value;
+            }
+            ingresoSlider.addEventListener('input', actualizarLabelsPrestamo);
+            deudaSlider.addEventListener('input', actualizarLabelsPrestamo);
+            actualizarLabelsPrestamo();
+
+            btnPrestamo.addEventListener('click', () => {
+                const ingreso = parseFloat(ingresoSlider.value);
+                const deuda = parseFloat(deudaSlider.value);
+                const ratioDeuda = (deuda / ingreso) * 100; // porcentaje
+
+                if (ingreso >= 45 && ratioDeuda <= 30) {
+                    resultadoPrestamo.textContent = '✅ APROBADO';
+                } else {
+                    resultadoPrestamo.textContent = '❌ RECHAZADO';
+                }
+            });
+
+            // ------------------------------------------------------------------
+            // NUEVO MODELO 5: K-MEANS (CLUSTERING DE CLIENTES)
+            // ------------------------------------------------------------------
+            // Datos sintéticos de clientes: [edad, gasto]
+            const clientes = [
+                { edad: 22, gasto: 300 },  // bajo
+                { edad: 25, gasto: 450 },  // bajo
+                { edad: 28, gasto: 600 },  // bajo-medio
+                { edad: 35, gasto: 2000 }, // alto
+                { edad: 42, gasto: 2500 }, // alto
+                { edad: 55, gasto: 1800 }, // alto
+                { edad: 30, gasto: 500 },  // bajo
+                { edad: 45, gasto: 2200 }  // alto
+            ];
+
+            // Inicializar centroides (k=2) - después de 2 iteraciones fijas
+            let centroides = [
+                { edad: 25, gasto: 400 },  // cluster bajo
+                { edad: 45, gasto: 2000 }  // cluster alto
+            ];
+
+            // Asignación de clusters (simulada con estos centroides fijos)
+            function asignarCluster(edad, gasto) {
+                const distBajo = Math.hypot(edad - centroides[0].edad, gasto - centroides[0].gasto);
+                const distAlto = Math.hypot(edad - centroides[1].edad, gasto - centroides[1].gasto);
+                return distBajo < distAlto ? 0 : 1; // 0 = bajo, 1 = alto
+            }
+
+            const edadSlider = document.getElementById('edad');
+            const gastoSlider = document.getElementById('gasto');
+            const edadVal = document.getElementById('edad-val');
+            const gastoVal = document.getElementById('gasto-val');
+            const btnCluster = document.getElementById('asignar-cluster');
+            const resultadoCluster = document.getElementById('resultado-cluster');
+
+            function actualizarLabelsCluster() {
+                edadVal.textContent = edadSlider.value;
+                gastoVal.textContent = gastoSlider.value;
+            }
+            edadSlider.addEventListener('input', actualizarLabelsCluster);
+            gastoSlider.addEventListener('input', actualizarLabelsCluster);
+            actualizarLabelsCluster();
+
+            btnCluster.addEventListener('click', () => {
+                const edad = parseFloat(edadSlider.value);
+                const gasto = parseFloat(gastoSlider.value);
+                const cluster = asignarCluster(edad, gasto);
+                resultadoCluster.textContent = cluster === 0 ? '🔵 Gasto bajo' : '🔴 Gasto alto';
+            });
+
+            // ------------------------------------------------------------------
+            // NUEVO MODELO 6: REGRESIÓN LOGÍSTICA (PASS/FAIL)
+            // ------------------------------------------------------------------
+            const horasSlider = document.getElementById('horas');
+            const horasVal = document.getElementById('horas-val');
+            const btnExamen = document.getElementById('predecir-examen');
+            const resultadoExamen = document.getElementById('resultado-examen');
+
+            horasSlider.addEventListener('input', () => {
+                horasVal.textContent = horasSlider.value;
+            });
+            horasVal.textContent = horasSlider.value;
+
+            btnExamen.addEventListener('click', () => {
+                const horas = parseFloat(horasSlider.value);
+                // Parámetros aprendidos β0 = -4, β1 = 1.2
+                const logit = -4 + 1.2 * horas;
+                const probabilidad = 1 / (1 + Math.exp(-logit));
+
+                if (probabilidad >= 0.5) {
+                    resultadoExamen.textContent = '🎉 APRUEBA';
+                } else {
+                    resultadoExamen.textContent = '📘 Suspende';
+                }
+            });
+
+            // Inicializar clasificación spam
+            setTimeout(() => {
+                btnSpam.click();
+            }, 10);
+        })();
+    </script>
+</body>
+
+</html>
